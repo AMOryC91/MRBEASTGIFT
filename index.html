@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎁 MrBeast Gift Mini-App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nft-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .nft-card {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .nft-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .nft-emoji {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+        }
+
+        .nft-name {
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .nft-price {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: #FFD700;
+            margin-bottom: 20px;
+        }
+
+        .buy-button {
+            background: linear-gradient(45deg, #FF416C, #FF4B2B);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .buy-button:hover {
+            transform: scale(1.05);
+        }
+
+        .status-message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            border-left: 4px solid #4CAF50;
+            display: none;
+            z-index: 1000;
+        }
+
+        @media (max-width: 600px) {
+            .nft-grid {
+                grid-template-columns: 1fr;
+            }
+            .title {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="title">🎁 MrBeast Gift</h1>
+            <p class="subtitle">Эксклюзивная коллекция NFT подарков</p>
+        </div>
+
+        <div class="nft-grid" id="nftGrid">
+            <!-- NFT карточки будут добавлены через JavaScript -->
+        </div>
+
+        <div class="info-section">
+            <h2>🎯 Как это работает?</h2>
+            <ul>
+                <li>Выберите любой NFT из коллекции</li>
+                <li>Нажмите "Купить NFT"</li>
+                <li>Подтвердите оплату 35 ⭐</li>
+                <li>Получите подтверждение в боте</li>
+            </ul>
+        </div>
+
+        <div class="footer">
+            <p>Все NFT являются уникальными цифровыми активами</p>
+            <p>По вопросам поддержки: @XAP4KTEP</p>
+        </div>
+    </div>
+
+    <div class="status-message" id="statusMessage"></div>
+
+    <script>
+        // NFT данные
+        const nfts = [
+            { id: "calendar", name: "NFT Календарь", emoji: "📅", price: 35 },
+            { id: "lollipop", name: "NFT Леденец", emoji: "🍭", price: 35 },
+            { id: "hat", name: "NFT Шляпа", emoji: "🎩", price: 35 },
+            { id: "backpack", name: "NFT Рюкзак", emoji: "🎒", price: 35 },
+            { id: "coconut", name: "NFT Кокос", emoji: "🥥", price: 35 },
+            { id: "snake", name: "NFT Змея", emoji: "🐍", price: 35 }
+        ];
+
+        // Инициализация Telegram WebApp
+        const tg = window.Telegram?.WebApp;
+        if (tg) {
+            tg.expand();
+        }
+        
+        // Получаем данные пользователя
+        const user = tg?.initDataUnsafe?.user;
+        const userId = user?.id || 0;
+        
+        // Функция для отображения NFT
+        function renderNFTs() {
+            const grid = document.getElementById('nftGrid');
+            grid.innerHTML = '';
+            
+            nfts.forEach(nft => {
+                const card = document.createElement('div');
+                card.className = 'nft-card';
+                card.innerHTML = `
+                    <div class="nft-emoji">${nft.emoji}</div>
+                    <div class="nft-name">${nft.name}</div>
+                    <div class="nft-price">⭐ ${nft.price} звезд</div>
+                    <button class="buy-button" onclick="buyNFT('${nft.id}')">Купить NFT</button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Функция покупки NFT
+        function buyNFT(nftId) {
+            if (!userId) {
+                showMessage('Ошибка: не удалось получить данные пользователя', 'error');
+                return;
+            }
+            
+            const button = event.target;
+            const originalText = button.textContent;
+            
+            // Показываем состояние загрузки
+            button.textContent = 'Обработка...';
+            button.disabled = true;
+            
+            // Создаем данные для отправки в бота
+            const data = `nft_${nftId}_${userId}`;
+            
+            // Отправляем данные в бота
+            if (tg) {
+                tg.sendData(data);
+                showMessage('Запрос на оплату отправлен. Проверьте чат с ботом.', 'success');
+            } else {
+                // Для тестирования вне Telegram
+                showMessage('Тестовый режим: Данные отправлены в консоль', 'info');
+                console.log('Отправлено в бота:', data);
+            }
+            
+            // Восстанавливаем кнопку через 2 секунды
+            setTimeout(() => {
+                button.textContent = originalText;
+                button.disabled = false;
+            }, 2000);
+        }
+
+        // Функция для показа сообщений
+        function showMessage(text, type = 'info') {
+            const messageEl = document.getElementById('statusMessage');
+            messageEl.textContent = text;
+            messageEl.style.display = 'block';
+            messageEl.style.borderLeftColor = type === 'error' ? '#f44336' : 
+                                            type === 'success' ? '#4CAF50' : '#2196F3';
+            
+            setTimeout(() => {
+                messageEl.style.display = 'none';
+            }, 3000);
+        }
+
+        // При загрузке страницы
+        document.addEventListener('DOMContentLoaded', () => {
+            renderNFTs();
+            
+            // Показываем приветственное сообщение
+            if (user) {
+                showMessage(`Привет, ${user.first_name || 'друг'}! Выбери NFT для покупки.`, 'success');
+            }
+        });
+
+        // Обработка событий от Telegram
+        if (tg) {
+            tg.onEvent('viewportChanged', () => {
+                tg.expand();
+            });
+        }
+    </script>
+</body>
+</html>
